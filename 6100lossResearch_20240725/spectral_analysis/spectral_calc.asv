@@ -1,0 +1,90 @@
+function [thdInputCurr, thdOutputCurr, thdOutputVolt] = spectral_calc(structParams, tout, numPowerFactor, freq_grenze, hamming_fg, plot_which, outputFreq, gridFreq, filepath, numLevel, shortVolRatio, plotInterval)
+harmonicSignatures           = ["U", "V", "W"];
+structParamsTotalHarmonic    = structParams.("structTotalHarmonic");
+% transTotalPower              = zeros(3, 1);
+% totalOutPower                = zeros(3, 1);
+inputCurrents                = [];
+outputCurrents               = [];
+outputVoltages               = [];
+timeSeqLen                   = length(tout);
+startTimepoint               = floor(timeSeqLen * plotInterval(1));
+endTimepoint                 = floor(timeSeqLen * plotInterval(2));
+
+for numTransMain = 1 : 3
+    currKeyName  = sprintf("inputCurr%s", harmonicSignatures(numTransMain));
+    inputCurrVariable = structParamsTotalHarmonic.(currKeyName);
+    inputCurrVariable = inputCurrVariable(startTimepoint:endTimepoint);
+
+    if ~iscolumn(inputCurrVariable)
+      inputCurrVariable = inputCurrVariable';
+    end
+
+    inputCurrents = [inputCurrents, inputCurrVariable]; %#ok<*AGROW> 
+    
+       
+    voltKeyName  = sprintf("outputVolt%s", harmonicSignatures(numTransMain));
+    outputVoltVariable = structParamsTotalHarmonic.(voltKeyName);
+    outputVoltVariable = outputVoltVariable(startTimepoint:endTimepoint);
+
+    if ~iscolumn(outputVoltVariable)
+      outputVoltVariable = outputVoltVariable';
+    end
+
+    outputVoltages = [outputVoltages, outputVoltVariable];
+    
+    currKeyName  = sprintf("outputCurr%s", harmonicSignatures(numTransMain));
+    outputCurrVariable = structParamsTotalHarmonic.(currKeyName);
+    outputCurrVariable = outputCurrVariable(startTimepoint:endTimepoint);
+
+    if ~iscolumn(outputCurrVariable)
+      outputCurrVariable = outputCurrVariable';
+    end
+
+    outputCurrents = [outputCurrents, outputCurrVariable];
+
+end
+
+timeSeq       = tout(startTimepoint:endTimepoint);
+
+figure;
+subplot(3, 1, 1);
+plot(timeSeq, inputCurrents(:, 1));
+grid on;
+subplot(3, 1, 2);
+plot(timeSeq, inputCurrents(:, 2));
+grid on;
+subplot(3, 1, 3);
+plot(timeSeq, inputCurrents(:, 3));
+grid on;
+
+figure;
+subplot(3, 1, 1);
+plot(timeSeq, outputCurrents(:, 1));
+grid on;
+subplot(3, 1, 2);
+plot(timeSeq, outputCurrents(:, 2));
+grid on;
+subplot(3, 1, 3);
+plot(timeSeq, outputCurrents(:, 3));
+grid on;
+
+figure;
+subplot(3, 1, 1);
+plot(timeSeq, outputCurrents(:, 1));
+grid on;
+subplot(3, 1, 2);
+plot(timeSeq, inputCurrents(:, 2));
+grid on;
+subplot(3, 1, 3);
+plot(timeSeq, inputCurrents(:, 3));
+grid on;
+
+
+title_main    = sprintf("Input current %d", numPowerFactor);
+thdInputCurr  = harmonic_spectral(timeSeq, inputCurrents(:, 1), inputCurrents(:, 2), inputCurrents(:, 3), title_main, freq_grenze, hamming_fg, plot_which, gridFreq, filepath, numLevel, shortVolRatio);
+title_main    = sprintf("Output current %d", numPowerFactor);
+thdOutputCurr = harmonic_spectral(timeSeq, outputCurrents(:, 1), outputCurrents(:, 2), outputCurrents(:, 3), title_main, freq_grenze, hamming_fg, plot_which, outputFreq, filepath, numLevel, shortVolRatio);
+title_main    = sprintf("Output voltage %d", numPowerFactor);
+thdOutputVolt = harmonic_spectral(timeSeq, outputVoltages(:, 1), outputVoltages(:, 2), outputVoltages(:, 3), title_main, freq_grenze, hamming_fg, plot_which, outputFreq, filepath, numLevel, shortVolRatio);
+
+end
