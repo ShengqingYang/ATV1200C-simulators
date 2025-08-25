@@ -1,0 +1,12 @@
+function [realPeakVal, needFilter, filterStateStruct] = peak_val_calibrator(filterStateStruct, ctsKeyContent, peakVals, outputCurr, baseWaveEffVal, igbtPeakVal)
+baseWaveEffVal = sqrt(mean(baseWaveEffVal .^ 2));
+realPeakVal    = peakVals * outputCurr / baseWaveEffVal;
+if igbtPeakVal <= realPeakVal
+  needFilter = 1;
+else
+  needFilter = 0;
+end
+filterStateStruct.(ctsKeyContent) = needFilter;
+filterStateStruct.("realPeakVal") = realPeakVal;
+filterStateStruct.("")
+end
